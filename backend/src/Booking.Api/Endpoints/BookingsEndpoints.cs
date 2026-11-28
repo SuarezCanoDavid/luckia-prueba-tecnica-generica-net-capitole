@@ -1,0 +1,47 @@
+using Booking.Api.Contracts;
+using Booking.Api.Extensions;
+using Booking.Application.Bookings.Commands.CreateBooking;
+using Booking.Application.Bookings.Dtos;
+using Booking.Domain.Common;
+using Carter;
+using Wolverine;
+
+namespace Booking.Api.Endpoints;
+
+public class BookingsEndpoints : ICarterModule
+{
+    public void AddRoutes(IEndpointRouteBuilder app)
+    {
+        var group = app
+            .MapGroup("/bookings")
+            .WithTags("Bookings");
+
+        group.MapGet("/", async context =>
+        {
+            var bookings = new List<string> { "Booking 1", "Booking 2", "Booking 3" };
+            await context.Response.WriteAsJsonAsync(bookings);
+        });
+
+        group.MapPost("/", async (CreateBookingRequest request, IMessageBus bus, CancellationToken cancellationToken) =>
+        {
+            var command = new CreateBookingCommand(
+                request.ResourceId,
+                request.Customer?.Name ?? string.Empty,
+                request.Customer?.Email ?? string.Empty,
+                request.Start,
+                request.End);
+
+            var result = await bus.InvokeAsync<Result<BookingDto>>(command, cancellationToken);
+
+            if (result.IsFailure)
+            {
+                return result.Error.ToProblemResult();
+            }
+
+            return Results.Created($"/api/bookings/{result.Value.Id}", result.Value);
+        })
+        .WithName("CreateBooking")
+        .Produces<BookingDto>(StatusCodes.Status201Created)
+        .ProducesProblem(StatusCodes.Status400BadRequest);
+    }
+}

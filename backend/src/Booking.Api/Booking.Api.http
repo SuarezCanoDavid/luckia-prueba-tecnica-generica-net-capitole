@@ -1,0 +1,51 @@
+# Use http://localhost:8080 when running via Docker Compose (or http://localhost:5045 with `dotnet run`)
+@baseUrl = http://localhost:8080
+
+### List bookings
+GET {{baseUrl}}/api/bookings
+Accept: application/json
+
+### Create booking (201 Created + Location header)
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+Accept: application/json
+
+{
+  "resourceId": "Room-A",
+  "customer": {
+    "name": "Alice Smith",
+    "email": "alice@example.com"
+  },
+  "start": "2026-12-10T10:00:00+01:00",
+  "end": "2026-12-10T11:00:00+01:00"
+}
+
+### Create booking - start in the past (400 ProblemDetails: booking.start_in_past)
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+Accept: application/json
+
+{
+  "resourceId": "Room-A",
+  "customer": {
+    "name": "Alice Smith",
+    "email": "alice@example.com"
+  },
+  "start": "2025-01-01T10:00:00Z",
+  "end": "2025-01-01T11:00:00Z"
+}
+
+### Create booking - start >= end (400 ProblemDetails: booking.invalid_date_range)
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+Accept: application/json
+
+{
+  "resourceId": "Room-A",
+  "customer": {
+    "name": "Alice Smith",
+    "email": "alice@example.com"
+  },
+  "start": "2026-12-10T12:00:00Z",
+  "end": "2026-12-10T11:00:00Z"
+}

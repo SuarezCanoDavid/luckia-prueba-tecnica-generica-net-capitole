@@ -1,0 +1,25 @@
+using Booking.Infrastructure.Extensions;
+using Carter;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails();
+builder.Services.AddCarter();
+builder.Services.AddInfrastructure(builder.Configuration);
+builder.Host.UseBookingWolverine();
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+
+app.UseHttpsRedirection();
+
+app.MapGroup("/api").MapCarter();
+app.Run();
