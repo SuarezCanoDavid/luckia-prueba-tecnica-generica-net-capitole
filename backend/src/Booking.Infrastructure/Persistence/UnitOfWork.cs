@@ -13,6 +13,7 @@ public sealed class UnitOfWork(BookingsDbContext dbContext) : IUnitOfWork
         try
         {
             await dbContext.SaveChangesAsync(cancellationToken);
+
             return Result.Success();
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.ExclusionViolation })

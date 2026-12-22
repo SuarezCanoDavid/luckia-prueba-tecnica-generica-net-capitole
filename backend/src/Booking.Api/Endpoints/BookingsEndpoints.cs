@@ -24,12 +24,14 @@ public class BookingsEndpoints : ICarterModule
 
         group.MapPost("/", async (CreateBookingRequest request, IMessageBus bus, CancellationToken cancellationToken) =>
         {
-            var command = new CreateBookingCommand(
-                request.ResourceId,
-                request.Customer?.Name ?? string.Empty,
-                request.Customer?.Email ?? string.Empty,
-                request.Start,
-                request.End);
+            var command = new CreateBookingCommand
+            {
+                ResourceId = request.ResourceId,
+                CustomerName = request.Customer?.Name ?? string.Empty,
+                CustomerEmail = request.Customer?.Email ?? string.Empty,
+                Start = request.Start,
+                End = request.End
+            };
 
             var result = await bus.InvokeAsync<Result<BookingDto>>(command, cancellationToken);
 

@@ -24,6 +24,7 @@ public sealed record Customer
         }
 
         var trimmedName = name.Trim();
+
         if (trimmedName.Length > MaxNameLength)
         {
             return Result.Failure<Customer>(BookingErrors.InvalidCustomerName);
@@ -35,6 +36,7 @@ public sealed record Customer
     public static Result<Customer> Create(string? name, string? email)
     {
         var emailResult = Email.Create(email);
+
         if (emailResult.IsFailure)
         {
             return Result.Failure<Customer>(emailResult.Error);

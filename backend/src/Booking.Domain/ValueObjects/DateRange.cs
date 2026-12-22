@@ -34,6 +34,7 @@ public sealed record DateRange
     public bool Overlaps(DateRange other)
     {
         ArgumentNullException.ThrowIfNull(other);
+
         return Start < other.End && other.Start < End;
     }
 }

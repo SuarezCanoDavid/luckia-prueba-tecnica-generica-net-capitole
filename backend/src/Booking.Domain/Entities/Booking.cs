@@ -54,7 +54,15 @@ public sealed class Booking
 
         var booking = new Booking(BookingId.New(), resourceId, customer, period, nowUtc);
 
-        var @event = new BookingCreated(Guid.CreateVersion7(), nowUtc, booking.Id, booking.ResourceId, booking.Period, booking.Customer);
+        var @event = new BookingCreated
+        {
+            EventId = Guid.CreateVersion7(),
+            OccurredAtUtc = nowUtc,
+            BookingId = booking.Id,
+            ResourceId = booking.ResourceId,
+            Period = booking.Period,
+            Customer = booking.Customer
+        };
 
         booking.RaiseDomainEvent(@event);
 
@@ -75,7 +83,15 @@ public sealed class Booking
         Status = BookingStatus.Confirmed;
         ConfirmedAt = nowUtc;
 
-        var @event = new BookingConfirmed(Guid.CreateVersion7(), nowUtc, Id, ResourceId, Period, Customer.Email);
+        var @event = new BookingConfirmed
+        {
+            EventId = Guid.CreateVersion7(),
+            OccurredAtUtc = nowUtc,
+            BookingId = Id,
+            ResourceId = ResourceId,
+            Period = Period,
+            CustomerEmail = Customer.Email
+        };
 
         RaiseDomainEvent(@event);
 
@@ -97,7 +113,16 @@ public sealed class Booking
         CancelledAt = nowUtc;
         CancellationReason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
 
-        var @event = new BookingCancelled(Guid.CreateVersion7(), nowUtc, Id, ResourceId, Period, Customer.Email, CancellationReason);
+        var @event = new BookingCancelled
+        {
+            EventId = Guid.CreateVersion7(),
+            OccurredAtUtc = nowUtc,
+            BookingId = Id,
+            ResourceId = ResourceId,
+            Period = Period,
+            CustomerEmail = Customer.Email,
+            Reason = CancellationReason
+        };
 
         RaiseDomainEvent(@event);
 

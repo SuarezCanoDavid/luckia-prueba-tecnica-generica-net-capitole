@@ -18,7 +18,7 @@ public sealed record Email
         }
 
         var normalized = value.Trim().ToLowerInvariant();
-        
+
         if (normalized.Contains(' '))
         {
             return Result.Failure<Email>(BookingErrors.InvalidEmail);

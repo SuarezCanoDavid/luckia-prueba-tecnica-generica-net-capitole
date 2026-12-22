@@ -16,12 +16,14 @@ public class CreateBookingHandlerTests
         var clock = new StubTimeProvider(BaseNow);
         var handler = new CreateBookingHandler(repository, unitOfWork, clock);
 
-        var command = new CreateBookingCommand(
-            ResourceId: "Room-A",
-            CustomerName: "Alice Smith",
-            CustomerEmail: "Alice@Example.com",
-            Start: BaseNow.AddHours(1),
-            End: BaseNow.AddHours(2));
+        var command = new CreateBookingCommand
+        {
+            ResourceId = "Room-A",
+            CustomerName = "Alice Smith",
+            CustomerEmail = "Alice@Example.com",
+            Start = BaseNow.AddHours(1),
+            End = BaseNow.AddHours(2)
+        };
 
         var result = await handler.Handle(command);
 
@@ -46,12 +48,14 @@ public class CreateBookingHandlerTests
         var unitOfWork = new FakeUnitOfWork();
         var handler = new CreateBookingHandler(repository, unitOfWork, new StubTimeProvider(BaseNow));
 
-        var command = new CreateBookingCommand(
-            ResourceId: "  ",
-            CustomerName: "Alice Smith",
-            CustomerEmail: "alice@example.com",
-            Start: BaseNow.AddHours(1),
-            End: BaseNow.AddHours(2));
+        var command = new CreateBookingCommand
+        {
+            ResourceId = "  ",
+            CustomerName = "Alice Smith",
+            CustomerEmail = "alice@example.com",
+            Start = BaseNow.AddHours(1),
+            End = BaseNow.AddHours(2)
+        };
 
         var result = await handler.Handle(command);
 
@@ -68,12 +72,14 @@ public class CreateBookingHandlerTests
         var unitOfWork = new FakeUnitOfWork();
         var handler = new CreateBookingHandler(repository, unitOfWork, new StubTimeProvider(BaseNow));
 
-        var command = new CreateBookingCommand(
-            ResourceId: "Room-A",
-            CustomerName: "Alice Smith",
-            CustomerEmail: "not-an-email",
-            Start: BaseNow.AddHours(1),
-            End: BaseNow.AddHours(2));
+        var command = new CreateBookingCommand
+        {
+            ResourceId = "Room-A",
+            CustomerName = "Alice Smith",
+            CustomerEmail = "not-an-email",
+            Start = BaseNow.AddHours(1),
+            End = BaseNow.AddHours(2)
+        };
 
         var result = await handler.Handle(command);
 
@@ -90,12 +96,14 @@ public class CreateBookingHandlerTests
         var unitOfWork = new FakeUnitOfWork();
         var handler = new CreateBookingHandler(repository, unitOfWork, new StubTimeProvider(BaseNow));
 
-        var command = new CreateBookingCommand(
-            ResourceId: "Room-A",
-            CustomerName: "Alice Smith",
-            CustomerEmail: "alice@example.com",
-            Start: BaseNow.AddHours(3),
-            End: BaseNow.AddHours(2));
+        var command = new CreateBookingCommand
+        {
+            ResourceId = "Room-A",
+            CustomerName = "Alice Smith",
+            CustomerEmail = "alice@example.com",
+            Start = BaseNow.AddHours(3),
+            End = BaseNow.AddHours(2)
+        };
 
         var result = await handler.Handle(command);
 
@@ -112,12 +120,14 @@ public class CreateBookingHandlerTests
         var unitOfWork = new FakeUnitOfWork();
         var handler = new CreateBookingHandler(repository, unitOfWork, new StubTimeProvider(BaseNow));
 
-        var command = new CreateBookingCommand(
-            ResourceId: "Room-A",
-            CustomerName: "Alice Smith",
-            CustomerEmail: "alice@example.com",
-            Start: BaseNow.AddMinutes(-15),
-            End: BaseNow.AddHours(1));
+        var command = new CreateBookingCommand
+        {
+            ResourceId = "Room-A",
+            CustomerName = "Alice Smith",
+            CustomerEmail = "alice@example.com",
+            Start = BaseNow.AddMinutes(-15),
+            End = BaseNow.AddHours(1)
+        };
 
         var result = await handler.Handle(command);
 
