@@ -1,5 +1,6 @@
 using Booking.Application.Ports;
 using Booking.Infrastructure.Persistence;
+using Booking.Infrastructure.Persistence.Queries;
 using Booking.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -23,6 +24,7 @@ public static class DependencyInjection
             optionsLifetime: ServiceLifetime.Singleton);
 
         services.AddScoped<IBookingRepository, BookingRepository>();
+        services.AddScoped<IBookingQueries, BookingQueries>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;

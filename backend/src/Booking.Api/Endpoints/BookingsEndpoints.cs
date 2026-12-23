@@ -4,6 +4,7 @@ using Booking.Application.Bookings.Commands.CancelBooking;
 using Booking.Application.Bookings.Commands.ConfirmBooking;
 using Booking.Application.Bookings.Commands.CreateBooking;
 using Booking.Application.Bookings.Dtos;
+using Booking.Application.Bookings.Queries.GetBookingById;
 using Booking.Domain.Common;
 using Carter;
 using Wolverine;
@@ -23,6 +24,27 @@ public class BookingsEndpoints : ICarterModule
             var bookings = new List<string> { "Booking 1", "Booking 2", "Booking 3" };
             await context.Response.WriteAsJsonAsync(bookings);
         });
+
+        group.MapGet("/{id:guid}", async (Guid id, IMessageBus bus, CancellationToken cancellationToken) =>
+        {
+            var query = new GetBookingByIdQuery
+            {
+                BookingId = id
+            };
+
+            var result = await bus.InvokeAsync<Result<BookingDto>>(query, cancellationToken);
+
+            if (result.IsFailure)
+            {
+                return result.Error.ToProblemResult();
+            }
+
+            return Results.Ok(result.Value);
+        })
+        .WithName("GetBookingById")
+        .Produces<BookingDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapPost("/", async (CreateBookingRequest request, IMessageBus bus, CancellationToken cancellationToken) =>
         {
