@@ -54,3 +54,16 @@ Accept: application/json
 @bookingId = 00000000-0000-0000-0000-000000000001
 POST {{baseUrl}}/api/bookings/{{bookingId}}/confirm
 Accept: application/json
+
+### Cancel booking with reason (200 OK / 404 / 422)
+POST {{baseUrl}}/api/bookings/{{bookingId}}/cancel
+Content-Type: application/json
+Accept: application/json
+
+{
+  "reason": "Meeting rescheduled"
+}
+
+### Cancel booking without body (200 OK / 404 / 422)
+POST {{baseUrl}}/api/bookings/{{bookingId}}/cancel
+Accept: application/json

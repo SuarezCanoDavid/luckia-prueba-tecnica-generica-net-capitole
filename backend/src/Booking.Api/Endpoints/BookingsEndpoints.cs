@@ -1,5 +1,6 @@
 using Booking.Api.Contracts;
 using Booking.Api.Extensions;
+using Booking.Application.Bookings.Commands.CancelBooking;
 using Booking.Application.Bookings.Commands.ConfirmBooking;
 using Booking.Application.Bookings.Commands.CreateBooking;
 using Booking.Application.Bookings.Dtos;
@@ -68,6 +69,29 @@ public class BookingsEndpoints : ICarterModule
         .ProducesProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status404NotFound)
         .ProducesProblem(StatusCodes.Status409Conflict)
+        .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        group.MapPost("/{id:guid}/cancel", async (Guid id, CancelBookingRequest? request, IMessageBus bus, CancellationToken cancellationToken) =>
+        {
+            var command = new CancelBookingCommand
+            {
+                BookingId = id,
+                Reason = request?.Reason
+            };
+
+            var result = await bus.InvokeAsync<Result<BookingDto>>(command, cancellationToken);
+
+            if (result.IsFailure)
+            {
+                return result.Error.ToProblemResult();
+            }
+
+            return Results.Ok(result.Value);
+        })
+        .WithName("CancelBooking")
+        .Produces<BookingDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status404NotFound)
         .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
     }
 }
