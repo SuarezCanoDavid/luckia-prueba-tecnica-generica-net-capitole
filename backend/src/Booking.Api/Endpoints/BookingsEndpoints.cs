@@ -1,5 +1,6 @@
 using Booking.Api.Contracts;
 using Booking.Api.Extensions;
+using Booking.Application.Bookings.Commands.ConfirmBooking;
 using Booking.Application.Bookings.Commands.CreateBooking;
 using Booking.Application.Bookings.Dtos;
 using Booking.Domain.Common;
@@ -45,5 +46,28 @@ public class BookingsEndpoints : ICarterModule
         .WithName("CreateBooking")
         .Produces<BookingDto>(StatusCodes.Status201Created)
         .ProducesProblem(StatusCodes.Status400BadRequest);
+
+        group.MapPost("/{id:guid}/confirm", async (Guid id, IMessageBus bus, CancellationToken cancellationToken) =>
+        {
+            var command = new ConfirmBookingCommand
+            {
+                BookingId = id
+            };
+
+            var result = await bus.InvokeAsync<Result<BookingDto>>(command, cancellationToken);
+
+            if (result.IsFailure)
+            {
+                return result.Error.ToProblemResult();
+            }
+
+            return Results.Ok(result.Value);
+        })
+        .WithName("ConfirmBooking")
+        .Produces<BookingDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status409Conflict)
+        .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
     }
 }
