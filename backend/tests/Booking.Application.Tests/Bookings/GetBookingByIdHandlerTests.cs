@@ -2,6 +2,8 @@ using Booking.Application.Bookings.Dtos;
 using Booking.Application.Bookings.Queries.GetBookingById;
 using Booking.Application.Tests.Fakes;
 using Booking.Domain.Entities;
+using Booking.Domain.ValueObjects;
+using BookingEntity = Booking.Domain.Entities.Booking;
 
 namespace Booking.Application.Tests.Bookings;
 
@@ -13,27 +15,20 @@ public class GetBookingByIdHandlerTests
     public async Task Handle_WhenBookingExists_ReturnsBookingDto()
     {
         var bookingQueries = new InMemoryBookingQueries();
-        var expected = new BookingDto
-        {
-            Id = Guid.CreateVersion7(),
-            ResourceId = "Room-A",
-            Customer = new CustomerDto
-            {
-                Name = "Alice Smith",
-                Email = "alice@example.com"
-            },
-            Start = BaseNow.AddHours(1),
-            End = BaseNow.AddHours(2),
-            Status = nameof(BookingStatus.Pending),
-            CreatedAt = BaseNow
-        };
+        var clock = new StubTimeProvider(BaseNow);
+        var booking = BookingEntity.Create(
+            ResourceId.Create("Room-A").Value,
+            Customer.Create("Alice Smith", "alice@example.com").Value,
+            DateRange.Create(BaseNow.AddHours(1), BaseNow.AddHours(2)).Value,
+            clock).Value;
 
-        bookingQueries.Add(expected);
+        bookingQueries.Add(booking);
 
+        var expected = BookingDto.FromDomain(booking);
         var handler = new GetBookingByIdHandler(bookingQueries);
         var query = new GetBookingByIdQuery
         {
-            BookingId = expected.Id
+            BookingId = booking.Id.Value
         };
 
         var result = await handler.Handle(query);

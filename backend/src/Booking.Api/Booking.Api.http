@@ -6,6 +6,10 @@
 GET {{baseUrl}}/api/bookings
 Accept: application/json
 
+### List bookings (filtered, sorted, paginated)
+GET {{baseUrl}}/api/bookings?resourceId=Room-A&from=2026-12-01T00:00:00Z&to=2026-12-31T23:59:59Z&page=1&pageSize=10&sort=-start
+Accept: application/json
+
 ### Get booking by ID (200 OK / 404)
 GET {{baseUrl}}/api/bookings/{{bookingId}}
 Accept: application/json

@@ -66,4 +66,18 @@ public static class BookingErrors
         Message = "Booking was not found.",
         Type = DomainErrorType.NotFound
     };
+
+    public static readonly DomainError InvalidPagination = new()
+    {
+        Code = "booking.invalid_pagination",
+        Message = "Page must be at least 1 and page size must be between 1 and 100.",
+        Type = DomainErrorType.Validation
+    };
+
+    public static readonly DomainError InvalidSort = new()
+    {
+        Code = "booking.invalid_sort",
+        Message = "Sort field is not supported.",
+        Type = DomainErrorType.Validation
+    };
 }

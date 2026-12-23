@@ -5,6 +5,7 @@ using Booking.Application.Bookings.Commands.ConfirmBooking;
 using Booking.Application.Bookings.Commands.CreateBooking;
 using Booking.Application.Bookings.Dtos;
 using Booking.Application.Bookings.Queries.GetBookingById;
+using Booking.Application.Bookings.Queries.GetBookings;
 using Booking.Domain.Common;
 using Carter;
 using Wolverine;
@@ -19,11 +20,38 @@ public class BookingsEndpoints : ICarterModule
             .MapGroup("/bookings")
             .WithTags("Bookings");
 
-        group.MapGet("/", async context =>
+        group.MapGet("/", async (
+            string? resourceId,
+            DateTimeOffset? from,
+            DateTimeOffset? to,
+            int? page,
+            int? pageSize,
+            string? sort,
+            IMessageBus bus,
+            CancellationToken cancellationToken) =>
         {
-            var bookings = new List<string> { "Booking 1", "Booking 2", "Booking 3" };
-            await context.Response.WriteAsJsonAsync(bookings);
-        });
+            var query = new GetBookingsQuery
+            {
+                ResourceId = resourceId,
+                From = from,
+                To = to,
+                Page = page ?? 1,
+                PageSize = pageSize ?? 20,
+                Sort = sort
+            };
+
+            var result = await bus.InvokeAsync<Result<PagedResult<BookingDto>>>(query, cancellationToken);
+
+            if (result.IsFailure)
+            {
+                return result.Error.ToProblemResult();
+            }
+
+            return Results.Ok(result.Value);
+        })
+        .WithName("GetBookings")
+        .Produces<PagedResult<BookingDto>>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status400BadRequest);
 
         group.MapGet("/{id:guid}", async (Guid id, IMessageBus bus, CancellationToken cancellationToken) =>
         {
