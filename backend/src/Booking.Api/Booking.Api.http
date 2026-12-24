@@ -44,7 +44,7 @@ Accept: application/json
   "end": "2025-01-01T11:00:00Z"
 }
 
-### Create booking - start >= end (400 ProblemDetails: booking.invalid_date_range)
+### Create booking - start >= end (400 ProblemDetails: booking.validation_error)
 POST {{baseUrl}}/api/bookings
 Content-Type: application/json
 Accept: application/json
@@ -57,6 +57,21 @@ Accept: application/json
   },
   "start": "2026-12-10T12:00:00Z",
   "end": "2026-12-10T11:00:00Z"
+}
+
+### Create booking - multiple validation errors (CA6: 400 ProblemDetails with per-field errors)
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+Accept: application/json
+
+{
+  "resourceId": "Room-A",
+  "customer": {
+    "name": "",
+    "email": "not-an-email"
+  },
+  "start": "2025-01-01T12:00:00Z",
+  "end": "2025-01-01T11:00:00Z"
 }
 
 ### Confirm booking (200 OK / 404 / 409 / 422)

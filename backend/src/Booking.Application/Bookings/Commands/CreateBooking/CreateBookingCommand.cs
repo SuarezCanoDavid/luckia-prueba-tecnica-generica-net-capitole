@@ -1,6 +1,8 @@
+using Booking.Application.Common;
+
 namespace Booking.Application.Bookings.Commands.CreateBooking;
 
-public sealed record CreateBookingCommand
+public sealed record CreateBookingCommand : ICommand
 {
     public required string ResourceId { get; init; }
     public required string CustomerName { get; init; }

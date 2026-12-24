@@ -96,7 +96,7 @@ public class BookingsEndpoints : ICarterModule
         })
         .WithName("CreateBooking")
         .Produces<BookingDto>(StatusCodes.Status201Created)
-        .ProducesProblem(StatusCodes.Status400BadRequest);
+        .ProducesValidationProblem(StatusCodes.Status400BadRequest);
 
         group.MapPost("/{id:guid}/confirm", async (Guid id, IMessageBus bus, CancellationToken cancellationToken) =>
         {

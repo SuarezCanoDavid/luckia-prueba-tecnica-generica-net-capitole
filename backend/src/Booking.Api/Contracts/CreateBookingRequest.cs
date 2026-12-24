@@ -2,14 +2,14 @@ namespace Booking.Api.Contracts;
 
 public sealed record CreateBookingCustomerRequest
 {
-    public required string Name { get; init; }
-    public required string Email { get; init; }
+    public string Name { get; init; } = string.Empty;
+    public string Email { get; init; } = string.Empty;
 }
 
 public sealed record CreateBookingRequest
 {
-    public required string ResourceId { get; init; }
-    public required CreateBookingCustomerRequest Customer { get; init; }
-    public required DateTimeOffset Start { get; init; }
-    public required DateTimeOffset End { get; init; }
+    public string ResourceId { get; init; } = string.Empty;
+    public CreateBookingCustomerRequest? Customer { get; init; }
+    public DateTimeOffset Start { get; init; }
+    public DateTimeOffset End { get; init; }
 }
