@@ -2,6 +2,7 @@ using Booking.Api.Middleware;
 using Booking.Application.Extensions;
 using Booking.Infrastructure.Extensions;
 using Carter;
+using JasperFx;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -30,4 +31,5 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.MapGroup("/api").MapCarter();
-app.Run();
+
+return await app.RunJasperFxCommands(args);

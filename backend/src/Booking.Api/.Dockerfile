@@ -20,6 +20,13 @@ RUN dotnet restore "src/Booking.Api/Booking.Api.csproj"
 # Copy remaining source and publish
 COPY src/ src/
 WORKDIR "/src/src/Booking.Api"
+
+# Pre-generate Wolverine handler code so it is compiled into Booking.Api.dll.
+# A placeholder connection string satisfies AddInfrastructure's null check without connecting to PostgreSQL.
+RUN ASPNETCORE_ENVIRONMENT=Production \
+    ConnectionStrings__BookingsDb="Host=localhost;Database=bookings;Username=bookings;Password=bookings" \
+    dotnet run --no-restore --no-launch-profile -c $BUILD_CONFIGURATION -- codegen write
+
 RUN dotnet publish "Booking.Api.csproj" \
     -c $BUILD_CONFIGURATION \
     -o /app/publish \

@@ -1,4 +1,5 @@
 using Booking.Application.Bookings.Commands.CreateBooking;
+using JasperFx.CodeGeneration;
 using Microsoft.Extensions.Hosting;
 using Wolverine;
 
@@ -11,5 +12,6 @@ public static class WolverineExtensions
         {
             options.Discovery.IncludeAssembly(typeof(CreateBookingCommand).Assembly);
             options.Policies.Add<ValidationBehaviorPolicy>();
+            options.CodeGeneration.TypeLoadMode = TypeLoadMode.Auto;
         });
 }

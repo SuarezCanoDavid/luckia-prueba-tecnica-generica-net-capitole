@@ -39,6 +39,9 @@ ScaffoldingReadMe.txt
 # dotenv environment variables file
 .env
 
+# Wolverine / JasperFx generated code
+Internal/Generated/
+
 # Others
 ~$*
 *~
