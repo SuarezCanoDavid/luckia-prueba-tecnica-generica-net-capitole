@@ -1,5 +1,19 @@
 # luckia-prueba-tecnica-generica-net-capitole
 
+## Decisiones de arquitectura (mini-ADR)
+
+### ADR-01: Validación con FluentValidation y patrón `Result`
+
+- **Contexto:** La validación ocurre en tres niveles con responsabilidades distintas: *Value Objects* en `Booking.Domain` (invariantes de dominio), validadores de comandos con FluentValidation en `Booking.Application` (forma/reglas de entrada agregando todos los errores por campo) y validación en el frontal (UX inmediata, siendo el servidor la fuente de verdad). Se opta por propagar los fallos de validación mediante el patrón `Result` en lugar de lanzar excepciones para evitar que `Executor.InvokeAsync` de Wolverine registre cada `400 Bad Request` como `Error` con *stack trace* y el payload del comando (incluyendo PII como `CustomerName` y `CustomerEmail`).
+- **Decisión:**
+  - Introducir `ValidationDomainError : DomainError` (con `IReadOnlyDictionary<string, string[]> Errors`) y la factoría `BookingErrors.Validation(...)`, manteniendo los demás errores de dominio sin la propiedad `Errors`.
+  - Implementar `ValidationBehavior<TCommand>.ValidateAsync` devolviendo `Task<DomainError?>` para evitar lanzar excepciones, conservando `Booking.Application` libre de dependencias de Wolverine.
+  - En `Booking.Infrastructure`, `ValidationBehaviorPolicy` verifica en arranque (*fail-fast*) que todo handler de `ICommand` devuelva `Result` o `Result<T>`, y `ValidationShortCircuitFrame` inserta un retorno temprano en la ejecución del comando.
+  - Centralizar la serialización RFC 7807 `ProblemDetails` (incluyendo `code = "booking.validation_error"` y `errors` en *camelCase*) en `ResultExtensions.ToProblemResult`, dejando `GlobalExceptionHandler` únicamente para excepciones `500` inesperadas.
+- **Alternativas consideradas:**
+  - *Lanzar `ValidationException` y capturarla en `GlobalExceptionHandler`*: descartada porque contamina los logs de error con fallos de cliente y expone PII en el *payload* registrado por Wolverine.
+- **Consecuencias:** Los errores de validación y de dominio fluyen de forma uniforme mediante `Result`, sin *stack traces* ni logs `Error` en respuestas `400`. Como contrapartida, los `record` de C# comparan diccionarios por referencia, por lo que los tests comprueban los campos de `ValidationDomainError` individualmente.
+
 ## Qué haría con más tiempo
 
 ### Optimización de consultas de solapamiento de periodos de tiempo en reservas confirmadas (`tstzrange` + GiST en PostgreSQL)
