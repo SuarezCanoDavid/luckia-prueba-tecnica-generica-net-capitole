@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Booking.Domain.Common;
 
 namespace Booking.Api.Extensions;
@@ -15,13 +16,33 @@ public static class ResultExtensions
             _ => (StatusCodes.Status500InternalServerError, "Internal server error")
         };
 
+        var extensions = new Dictionary<string, object?>
+        {
+            ["code"] = error.Code
+        };
+
+        if (error is ValidationDomainError { Errors.Count: > 0 } validationError)
+        {
+            extensions["errors"] = validationError.Errors.ToDictionary(entry => ToCamelCaseKey(entry.Key), entry => entry.Value);
+        }
+
         return Results.Problem(
             detail: error.Message,
             statusCode: statusCode,
             title: title,
-            extensions: new Dictionary<string, object?>
-            {
-                ["code"] = error.Code
-            });
+            extensions: extensions
+        );
+    }
+
+    private static string ToCamelCaseKey(string propertyName)
+    {
+        if (string.IsNullOrEmpty(propertyName))
+        {
+            return propertyName;
+        }
+
+        var segments = Array.ConvertAll(propertyName.Split('.'), JsonNamingPolicy.CamelCase.ConvertName);
+
+        return string.Join('.', segments);
     }
 }

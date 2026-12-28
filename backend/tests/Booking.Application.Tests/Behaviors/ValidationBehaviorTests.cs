@@ -2,6 +2,7 @@ using Booking.Application.Behaviors;
 using Booking.Application.Bookings.Commands.CreateBooking;
 using Booking.Application.Bookings.Dtos;
 using Booking.Application.Tests.Fakes;
+using Booking.Domain.Common;
 using FluentValidation;
 
 namespace Booking.Application.Tests.Behaviors;
@@ -11,7 +12,7 @@ public class ValidationBehaviorTests
     private static readonly DateTimeOffset BaseNow = new(2026, 12, 1, 9, 0, 0, TimeSpan.Zero);
 
     [Fact]
-    public async Task ValidateAsync_WithValidCommand_DoesNotThrow()
+    public async Task ValidateAsync_WithValidCommand_ReturnsNull()
     {
         var validator = new CreateBookingCommandValidator(new StubTimeProvider(BaseNow));
         var behavior = new ValidationBehavior<CreateBookingCommand>([validator]);
@@ -24,13 +25,13 @@ public class ValidationBehaviorTests
             End = BaseNow.AddHours(2)
         };
 
-        var exception = await Record.ExceptionAsync(() => behavior.ValidateAsync(command));
+        var error = await behavior.ValidateAsync(command);
 
-        Assert.Null(exception);
+        Assert.Null(error);
     }
 
     [Fact]
-    public async Task ValidateAsync_WithInvalidCommand_ThrowsValidationExceptionWithAllFieldErrors()
+    public async Task ValidateAsync_WithInvalidCommand_ReturnsValidationDomainErrorWithAllFieldErrors()
     {
         var validator = new CreateBookingCommandValidator(new StubTimeProvider(BaseNow));
         var behavior = new ValidationBehavior<CreateBookingCommand>([validator]);
@@ -43,22 +44,21 @@ public class ValidationBehaviorTests
             End = BaseNow.AddHours(-2)
         };
 
-        var exception = await Assert.ThrowsAsync<ValidationException>(
-            () => behavior.ValidateAsync(command));
+        var error = await behavior.ValidateAsync(command);
 
-        var propertyNames = exception.Errors
-            .Select(error => error.PropertyName)
-            .ToHashSet();
+        var validationError = Assert.IsType<ValidationDomainError>(error);
+        Assert.Equal("booking.validation_error", validationError.Code);
+        Assert.Equal(DomainErrorType.Validation, validationError.Type);
 
-        Assert.Contains(nameof(CreateBookingCommand.ResourceId), propertyNames);
-        Assert.Contains($"{nameof(BookingDto.Customer)}.{nameof(CustomerDto.Name)}", propertyNames);
-        Assert.Contains($"{nameof(BookingDto.Customer)}.{nameof(CustomerDto.Email)}", propertyNames);
-        Assert.Contains(nameof(CreateBookingCommand.Start), propertyNames);
-        Assert.Contains(nameof(CreateBookingCommand.End), propertyNames);
+        Assert.Contains(nameof(CreateBookingCommand.ResourceId), validationError.Errors.Keys);
+        Assert.Contains($"{nameof(BookingDto.Customer)}.{nameof(CustomerDto.Name)}", validationError.Errors.Keys);
+        Assert.Contains($"{nameof(BookingDto.Customer)}.{nameof(CustomerDto.Email)}", validationError.Errors.Keys);
+        Assert.Contains(nameof(CreateBookingCommand.Start), validationError.Errors.Keys);
+        Assert.Contains(nameof(CreateBookingCommand.End), validationError.Errors.Keys);
     }
 
     [Fact]
-    public async Task ValidateAsync_WithNoValidators_DoesNotThrow()
+    public async Task ValidateAsync_WithNoValidators_ReturnsNull()
     {
         var behavior = new ValidationBehavior<CreateBookingCommand>([]);
         var command = new CreateBookingCommand
@@ -70,9 +70,9 @@ public class ValidationBehaviorTests
             End = BaseNow.AddHours(-2)
         };
 
-        var exception = await Record.ExceptionAsync(() => behavior.ValidateAsync(command));
+        var error = await behavior.ValidateAsync(command);
 
-        Assert.Null(exception);
+        Assert.Null(error);
     }
 
     [Fact]
@@ -96,14 +96,10 @@ public class ValidationBehaviorTests
             End = BaseNow.AddHours(2)
         };
 
-        var exception = await Assert.ThrowsAsync<ValidationException>(
-            () => behavior.ValidateAsync(command));
+        var error = await behavior.ValidateAsync(command);
 
-        var propertyNames = exception.Errors
-            .Select(error => error.PropertyName)
-            .ToHashSet();
-
-        Assert.Contains($"{nameof(BookingDto.Customer)}.{nameof(CustomerDto.Email)}", propertyNames);
-        Assert.Contains(nameof(CreateBookingCommand.ResourceId), propertyNames);
+        var validationError = Assert.IsType<ValidationDomainError>(error);
+        Assert.Contains($"{nameof(BookingDto.Customer)}.{nameof(CustomerDto.Email)}", validationError.Errors.Keys);
+        Assert.Contains(nameof(CreateBookingCommand.ResourceId), validationError.Errors.Keys);
     }
 }

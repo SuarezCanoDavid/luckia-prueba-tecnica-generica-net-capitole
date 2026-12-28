@@ -1,6 +1,6 @@
 namespace Booking.Domain.Common;
 
-public sealed record DomainError
+public record DomainError
 {
     public static readonly DomainError None = new()
     {

@@ -1,3 +1,5 @@
+using Booking.Domain.Common;
+using Booking.Domain.Entities;
 using FluentValidation;
 using FluentValidation.Results;
 
@@ -5,7 +7,7 @@ namespace Booking.Application.Behaviors;
 
 public sealed class ValidationBehavior<TCommand>(IEnumerable<IValidator<TCommand>> validators)
 {
-    public async Task ValidateAsync(TCommand command, CancellationToken cancellationToken = default)
+    public async Task<DomainError?> ValidateAsync(TCommand command, CancellationToken cancellationToken = default)
     {
         var failures = new List<ValidationFailure>();
 
@@ -19,9 +21,18 @@ public sealed class ValidationBehavior<TCommand>(IEnumerable<IValidator<TCommand
             }
         }
 
-        if (failures.Count > 0)
+        if (failures.Count == 0)
         {
-            throw new ValidationException(failures);
+            return null;
         }
+
+        var errors = failures
+            .GroupBy(error => error.PropertyName)
+            .ToDictionary(
+                group => group.Key,
+                group => group.Select(error => error.ErrorMessage).Distinct().ToArray()
+            );
+
+        return BookingErrors.Validation(errors);
     }
 }

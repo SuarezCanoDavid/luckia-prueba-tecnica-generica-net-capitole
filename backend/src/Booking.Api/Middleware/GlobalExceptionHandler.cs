@@ -1,5 +1,3 @@
-using System.Text.Json;
-using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,36 +12,6 @@ public sealed class GlobalExceptionHandler(
         Exception exception,
         CancellationToken cancellationToken)
     {
-        if (exception is ValidationException validationException)
-        {
-            var errors = validationException.Errors
-                .GroupBy(error => ToCamelCaseKey(error.PropertyName))
-                .ToDictionary(
-                    group => group.Key,
-                    group => group.Select(error => error.ErrorMessage).Distinct().ToArray());
-
-            httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
-
-            var problemDetails = new ProblemDetails
-            {
-                Status = StatusCodes.Status400BadRequest,
-                Title = "Validation error",
-                Detail = "One or more validation errors occurred.",
-                Extensions =
-                {
-                    ["code"] = "booking.validation_error",
-                    ["errors"] = errors
-                }
-            };
-
-            return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
-            {
-                HttpContext = httpContext,
-                Exception = exception,
-                ProblemDetails = problemDetails
-            });
-        }
-
         logger.LogError(exception, "Unhandled exception occurred while processing {Method} {Path}",
             httpContext.Request.Method, httpContext.Request.Path);
 
@@ -66,17 +34,5 @@ public sealed class GlobalExceptionHandler(
             Exception = exception,
             ProblemDetails = serverErrorDetails
         });
-    }
-
-    private static string ToCamelCaseKey(string propertyName)
-    {
-        if (string.IsNullOrEmpty(propertyName))
-        {
-            return propertyName;
-        }
-
-        var segments = Array.ConvertAll(propertyName.Split('.'), JsonNamingPolicy.CamelCase.ConvertName);
-
-        return string.Join('.', segments);
     }
 }

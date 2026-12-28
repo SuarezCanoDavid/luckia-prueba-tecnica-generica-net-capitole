@@ -80,4 +80,12 @@ public static class BookingErrors
         Message = "Sort field is not supported.",
         Type = DomainErrorType.Validation
     };
+
+    public static ValidationDomainError Validation(IReadOnlyDictionary<string, string[]> errors) => new()
+    {
+        Code = "booking.validation_error",
+        Message = "One or more validation errors occurred.",
+        Type = DomainErrorType.Validation,
+        Errors = errors
+    };
 }
