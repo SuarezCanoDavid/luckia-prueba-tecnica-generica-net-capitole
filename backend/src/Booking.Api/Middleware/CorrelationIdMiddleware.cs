@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace Booking.Api.Middleware;
 
 public sealed class CorrelationIdMiddleware(RequestDelegate next, ILogger<CorrelationIdMiddleware> logger)
@@ -16,6 +18,8 @@ public sealed class CorrelationIdMiddleware(RequestDelegate next, ILogger<Correl
 
         context.TraceIdentifier = correlationId;
         context.Response.Headers[HeaderName] = correlationId;
+
+        Activity.Current?.SetTag("correlation.id", correlationId);
 
         using (logger.BeginScope("CorrelationId:{CorrelationId}", correlationId))
         {

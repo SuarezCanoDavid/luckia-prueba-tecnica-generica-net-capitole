@@ -1,3 +1,4 @@
+using Booking.Api.Extensions;
 using Booking.Api.Middleware;
 using Booking.Application.Extensions;
 using Booking.Infrastructure.Extensions;
@@ -16,6 +17,7 @@ builder.Services.AddCarter();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Host.UseBookingWolverine();
+builder.AddBookingObservability();
 
 var app = builder.Build();
 

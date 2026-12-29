@@ -35,6 +35,16 @@ services:
       retries: 10
     restart: unless-stopped
 
+  aspire-dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:latest
+    container_name: booking-aspire-dashboard
+    environment:
+      DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+    ports:
+      - "${ASPIRE_DASHBOARD_PORT}:18888"
+      - "${ASPIRE_OTLP_PORT}:18889"
+    restart: unless-stopped
+
   booking.migrator:
     build:
       context: .
@@ -60,6 +70,9 @@ services:
       RabbitMq__Port: 5672
       RabbitMq__Username: ${RABBITMQ_USER}
       RabbitMq__Password: ${RABBITMQ_PASSWORD}
+      OTEL_SERVICE_NAME: booking-api
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
+      OTEL_EXPORTER_OTLP_PROTOCOL: grpc
     ports:
       - "${API_PORT}:8080"
     depends_on:
@@ -67,6 +80,8 @@ services:
         condition: service_completed_successfully
       rabbitmq:
         condition: service_healthy
+      aspire-dashboard:
+        condition: service_started
     restart: unless-stopped
 
 volumes:
