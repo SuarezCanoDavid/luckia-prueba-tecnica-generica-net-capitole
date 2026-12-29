@@ -18,6 +18,7 @@ Accept: application/json
 POST {{baseUrl}}/api/bookings
 Content-Type: application/json
 Accept: application/json
+X-Correlation-Id: test-corr-123
 
 {
   "resourceId": "Room-A",
@@ -25,14 +26,15 @@ Accept: application/json
     "name": "Alice Smith",
     "email": "alice@example.com"
   },
-  "start": "2026-12-22T10:00:00+01:00",
-  "end": "2026-12-23T11:00:00+01:00"
+  "start": "2026-12-29T10:00:00+01:00",
+  "end": "2026-12-30T11:00:00+01:00"
 }
 
-### Create booking - start in the past (400 ProblemDetails: booking.start_in_past)
+### Create booking - start in the past (400 ProblemDetails: booking.validation_error)
 POST {{baseUrl}}/api/bookings
 Content-Type: application/json
 Accept: application/json
+X-Correlation-Id: test-corr-400
 
 {
   "resourceId": "Room-A",

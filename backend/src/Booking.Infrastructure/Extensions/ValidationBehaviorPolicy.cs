@@ -35,8 +35,13 @@ public sealed class ValidationBehaviorPolicy : IHandlerPolicy
             var behaviorType = typeof(ValidationBehavior<>).MakeGenericType(chain.MessageType);
             var methodCall = new MethodCall(behaviorType, nameof(ValidationBehavior<>.ValidateAsync));
 
-            // Feed the DomainError? return value of ValidateAsync into the short-circuit frame.
-            var shortCircuitFrame = new ValidationShortCircuitFrame(methodCall.ReturnVariable!, handlerReturnType);
+            // Feed the DomainError? return value of ValidateAsync into the short-circuit frame,
+            // and share LoggingBehaviorFrame's result variable (if registered) so validation failures are logged.
+            var loggingResultVariableName = chain.Middleware
+                .OfType<LoggingBehaviorFrame>()
+                .FirstOrDefault()?.ResultVariableName;
+
+            var shortCircuitFrame = new ValidationShortCircuitFrame(methodCall.ReturnVariable!, handlerReturnType, loggingResultVariableName);
 
             // Order matters: ValidateAsync must run immediately before the short-circuit check.
             chain.Middleware.Add(methodCall);

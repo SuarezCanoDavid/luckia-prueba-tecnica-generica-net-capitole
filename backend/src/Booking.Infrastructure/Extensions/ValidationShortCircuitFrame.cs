@@ -10,7 +10,7 @@ namespace Booking.Infrastructure.Extensions;
 // Custom JasperFx/Wolverine codegen frame inserted right after ValidationBehavior<T>.ValidateAsync.
 // Because Wolverine compiles each command handler into a generated C# class at runtime,
 // this frame emits the `if (domainError != null) { ... return; }` guard directly into that method.
-internal sealed class ValidationShortCircuitFrame(Variable errorVariable, Type handlerReturnType) : AsyncFrame
+internal sealed class ValidationShortCircuitFrame(Variable errorVariable, Type handlerReturnType, string? loggingResultVariableName = null) : AsyncFrame
 {
     private Variable? _contextVariable;
 
@@ -31,9 +31,21 @@ internal sealed class ValidationShortCircuitFrame(Variable errorVariable, Type h
         var failureExpression = BuildFailureExpression();
 
         writer.Write($"BLOCK:if ({errorVariable.Usage} != null)");
-        // Deliver the failed Result as the handler's response without throwing an exception
-        // (avoids Wolverine logging client validation errors at Error level with stack traces/PII).
-        writer.Write($"await {_contextVariable!.Usage}.{nameof(MessageContext.EnqueueCascadingAsync)}({failureExpression}).ConfigureAwait(false);");
+
+        if (loggingResultVariableName is not null)
+        {
+            var failureVar = $"validationFailure_{Guid.NewGuid():N}";
+            writer.Write($"var {failureVar} = {failureExpression};");
+            writer.Write($"{loggingResultVariableName} = {failureVar};");
+            // Deliver the failed Result as the handler's response without throwing an exception
+            // (avoids Wolverine logging client validation errors at Error level with stack traces/PII).
+            writer.Write($"await {_contextVariable!.Usage}.{nameof(MessageContext.EnqueueCascadingAsync)}({failureVar}).ConfigureAwait(false);");
+        }
+        else
+        {
+            writer.Write($"await {_contextVariable!.Usage}.{nameof(MessageContext.EnqueueCascadingAsync)}({failureExpression}).ConfigureAwait(false);");
+        }
+
         // Exit before the command handler is constructed or executed.
         writer.Write("return;");
         writer.FinishBlock();

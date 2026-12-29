@@ -11,6 +11,7 @@ public static class WolverineExtensions
         host.UseWolverine(options =>
         {
             options.Discovery.IncludeAssembly(typeof(CreateBookingCommand).Assembly);
+            options.Policies.Add<LoggingBehaviorPolicy>();
             options.Policies.Add<ValidationBehaviorPolicy>();
             options.CodeGeneration.TypeLoadMode = TypeLoadMode.Auto;
         });

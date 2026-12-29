@@ -11,6 +11,7 @@ public static class DependencyInjection
     {
         services.AddValidatorsFromAssemblyContaining<CreateBookingCommandValidator>(ServiceLifetime.Singleton);
         services.AddSingleton(typeof(ValidationBehavior<>));
+        services.AddSingleton(typeof(LoggingBehavior<>));
 
         return services;
     }
