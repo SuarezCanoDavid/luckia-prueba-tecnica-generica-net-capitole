@@ -50,3 +50,7 @@ A gran escala (por ejemplo, cientos de miles de reservas confirmadas para un mis
 3. Consultar la *shadow property* `period` usando el operador de solapamiento `&&` de PostgreSQL desde el adaptador de consultas de lectura en `Booking.Infrastructure` (o traduciendo el predicado de solapamiento dentro de `BookingRepository`).
 
 Referencia: [Solving the Overlap Query Problem in PostgreSQL (Redgate Simple Talk)](https://www.red-gate.com/simple-talk/databases/postgresql/solving-the-overlap-query-problem-in-postgresql/).
+
+### Despacho selectivo de eventos de dominio sin handlers
+
+Actualmente `UnitOfWork` despacha todos los eventos de dominio mediante `IMessageBus.InvokeAsync`, lo que exige que exista un handler registrado para cada evento (por ejemplo, `BookingCreatedHandler` únicamente para registrar un log). Con más tiempo, se podría comprobar si Wolverine tiene un handler registrado para el tipo del evento antes de invocarlo (o encapsularlo en un `IDomainEventDispatcher`), evitando crear handlers vacíos para eventos de dominio sin consumidores y manteniendo la ejecución síncrona dentro del mismo scope/transacción.

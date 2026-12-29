@@ -1,4 +1,5 @@
 using Booking.Application.Ports;
+using Booking.Infrastructure.Messaging;
 using Booking.Infrastructure.Persistence;
 using Booking.Infrastructure.Persistence.Queries;
 using Booking.Infrastructure.Persistence.Repositories;
@@ -26,6 +27,7 @@ public static class DependencyInjection
         services.AddScoped<IBookingRepository, BookingRepository>();
         services.AddScoped<IBookingQueries, BookingQueries>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IIntegrationEventOutbox, LoggingIntegrationEventOutbox>();
 
         return services;
     }

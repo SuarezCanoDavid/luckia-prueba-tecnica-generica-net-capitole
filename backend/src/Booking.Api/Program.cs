@@ -1,6 +1,7 @@
 using Booking.Api.Extensions;
 using Booking.Api.Middleware;
 using Booking.Application.Extensions;
+using Booking.Application.Ports;
 using Booking.Infrastructure.Extensions;
 using Carter;
 using JasperFx;
@@ -14,6 +15,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddCarter();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICorrelationContext, HttpCorrelationContext>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Host.UseBookingWolverine();
