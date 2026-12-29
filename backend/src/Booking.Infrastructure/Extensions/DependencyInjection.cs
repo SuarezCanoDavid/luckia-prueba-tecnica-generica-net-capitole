@@ -27,7 +27,7 @@ public static class DependencyInjection
         services.AddScoped<IBookingRepository, BookingRepository>();
         services.AddScoped<IBookingQueries, BookingQueries>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
-        services.AddScoped<IIntegrationEventOutbox, LoggingIntegrationEventOutbox>();
+        services.AddScoped<IIntegrationEventOutbox, WolverineIntegrationEventOutbox>();
 
         return services;
     }

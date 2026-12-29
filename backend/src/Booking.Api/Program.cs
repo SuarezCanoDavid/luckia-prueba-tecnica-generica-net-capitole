@@ -19,7 +19,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICorrelationContext, HttpCorrelationContext>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Host.UseBookingWolverine();
+builder.Host.UseBookingWolverine(builder.Configuration);
 builder.AddBookingObservability();
 
 var app = builder.Build();
