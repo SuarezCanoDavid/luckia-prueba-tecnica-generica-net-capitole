@@ -14,6 +14,23 @@
   - *Lanzar `ValidationException` y capturarla en `GlobalExceptionHandler`*: descartada porque contamina los logs de error con fallos de cliente y expone PII en el *payload* registrado por Wolverine.
 - **Consecuencias:** Los errores de validación y de dominio fluyen de forma uniforme mediante `Result`, sin *stack traces* ni logs `Error` en respuestas `400`. Como contrapartida, los `record` de C# comparan diccionarios por referencia, por lo que los tests comprueban los campos de `ValidationDomainError` individualmente.
 
+### ADR-02: Elección del mediator (Wolverine)
+
+- **Contexto:** La arquitectura CQRS requiere un *mediator* para desacoplar los endpoints de los casos de uso, soportar *pipeline behaviors* (`LoggingBehavior`, `ValidationBehavior`) y convivir con la mensajería asíncrona y el patrón *Transactional Outbox*.
+- **Decisión:** Utilizar **Wolverine** (`WolverineFx`) como *mediator* y bus de mensajes, manteniendo `Booking.Application` libre de dependencias directas mediante *policies* en `Booking.Infrastructure`.
+- **Alternativas consideradas:**
+  - *MediatR*: descartada por su cambio de licencia comercial (frente a la licencia MIT de Wolverine).
+  - *Mediator (source generator)* o *implementación propia*: descartadas porque no aportan integración nativa con *Transactional Outbox* y RabbitMQ, lo que obligaría a combinar y mantener librerías adicionales.
+- **Consecuencias:** Licencia MIT, generación de código en compilación/arranque sin reflexión en tiempo de ejecución y un único modelo consistente para comandos, queries, eventos y *Outbox*. Como contrapartida, tiene una curva de aprendizaje ligeramente mayor para personalizar *middleware* mediante *frames* de JasperFx.
+
+### ADR-03: Modelado del solape y estrategia de concurrencia
+
+- **Contexto:** No pueden existir dos reservas `Confirmed` solapadas para el mismo `ResourceId` (intervalos semiabiertos `[Start, End)` en `DateRange`, comprobados en BD con `ConfirmedOverlappingBookingSpec`), mientras que las `Pending` sí pueden solaparse. Además, dos confirmaciones simultáneas sobre rangos solapados no pueden terminar ambas en `Confirmed` (*race condition* en *check-then-act*).
+- **Decisión:** Garantizar la exclusión de forma atómica en PostgreSQL mediante una restricción de exclusión GiST parcial (`no_overlapping_confirmed_bookings`, con `btree_gist` y `tstzrange(start_at, end_at, '[)') WITH && WHERE (status = 'Confirmed')`), traduciendo la violación de restricción al error de dominio `booking.overlap` (`409 Conflict`).
+- **Alternativas consideradas:**
+  - *Concurrencia optimista (`xmin` / `RowVersion`)*: descartada porque no detecta inserciones/confirmaciones concurrentes sobre filas distintas del mismo recurso.
+- **Consecuencias:** Integridad garantizada a nivel de motor incluso con múltiples instancias de la API y sin bloqueos manuales en aplicación. Como contrapartida, la solución se apoya en una capacidad específica de PostgreSQL (`btree_gist` + `EXCLUDE USING gist`).
+
 ## Qué haría con más tiempo
 
 ### Optimización de consultas de solapamiento de periodos de tiempo en reservas confirmadas (`tstzrange` + GiST en PostgreSQL)
