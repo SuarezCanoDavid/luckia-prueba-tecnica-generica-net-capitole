@@ -9,6 +9,7 @@ using Wolverine;
 using Wolverine.EntityFrameworkCore;
 using Wolverine.Postgresql;
 using Wolverine.RabbitMQ;
+using Wolverine.RabbitMQ.Internal;
 
 namespace Booking.Infrastructure.Extensions;
 
@@ -40,22 +41,28 @@ public static class WolverineExtensions
                 rabbit.Port = rabbitOptions.Port;
                 rabbit.UserName = rabbitOptions.Username;
                 rabbit.Password = rabbitOptions.Password;
-            }).AutoProvision();
+            })
+            .AutoProvision()
+            .DeclareExchange("booking.events", exchange =>
+            {
+                exchange.ExchangeType = ExchangeType.Topic;
+                exchange.BindQueue("booking.notifications", "booking.confirmed.v1");
+                exchange.BindQueue("booking.notifications", "booking.cancelled.v1");
+            })
+            .DeclareQueue("booking.notifications", queue =>
+            {
+                if (queue is RabbitMqQueue mq)
+                {
+                    mq.DeadLetterQueue = new DeadLetterQueue("booking.notifications.dlq");
+                }
+            });
 
             options.PublishMessage<BookingConfirmedV1>()
-                .ToRabbitExchange("booking.events", exchange =>
-                {
-                    exchange.ExchangeType = ExchangeType.Topic;
-                    exchange.BindQueue("booking.notifications", "booking.confirmed.v1");
-                })
+                .ToRabbitRoutingKey("booking.events", "booking.confirmed.v1")
                 .UseDurableOutbox();
 
             options.PublishMessage<BookingCancelledV1>()
-                .ToRabbitExchange("booking.events", exchange =>
-                {
-                    exchange.ExchangeType = ExchangeType.Topic;
-                    exchange.BindQueue("booking.notifications", "booking.cancelled.v1");
-                })
+                .ToRabbitRoutingKey("booking.events", "booking.cancelled.v1")
                 .UseDurableOutbox();
         });
 }

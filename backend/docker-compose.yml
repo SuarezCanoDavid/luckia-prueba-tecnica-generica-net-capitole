@@ -84,6 +84,30 @@ services:
         condition: service_started
     restart: unless-stopped
 
+  booking.notifications.worker:
+    build:
+      context: .
+      dockerfile: src/Booking.Notifications.Worker/.Dockerfile
+    container_name: booking-notifications-worker
+    environment:
+      DOTNET_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
+      ConnectionStrings__BookingsDb: ${BOOKINGS_DB_CONNECTION_STRING}
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__Username: ${RABBITMQ_USER}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD}
+      OTEL_SERVICE_NAME: booking-notifications-worker
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
+      OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+    depends_on:
+      booking.migrator:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+      aspire-dashboard:
+        condition: service_started
+    restart: unless-stopped
+
 volumes:
   postgres_data:
   rabbitmq_data:

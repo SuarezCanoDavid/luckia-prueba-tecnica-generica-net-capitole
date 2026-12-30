@@ -11,6 +11,7 @@ WORKDIR /src
 
 # Copy project files first for better Docker layer caching
 COPY ["src/Booking.Migrator/Booking.Migrator.csproj", "src/Booking.Migrator/"]
+COPY ["src/Booking.Notifications.Worker/Booking.Notifications.Worker.csproj", "src/Booking.Notifications.Worker/"]
 COPY ["src/Booking.Infrastructure/Booking.Infrastructure.csproj", "src/Booking.Infrastructure/"]
 COPY ["src/Booking.Application/Booking.Application.csproj", "src/Booking.Application/"]
 COPY ["src/Booking.Contracts/Booking.Contracts.csproj", "src/Booking.Contracts/"]
