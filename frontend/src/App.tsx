@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom';
-import { BookingDetailsPage } from './pages/BookingDetailsPage';
+import { BookingDetailsPage } from './pages/BookingDetailsPage/BookingDetailsPage';
 import { BookingsListPage } from './pages/BookingsListPage/BookingsListPage';
 import { CreateBookingPage } from './pages/CreateBookingPage/CreateBookingPage';
 

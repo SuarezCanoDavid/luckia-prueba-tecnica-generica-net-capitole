@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react';
+
 export type ErrorBannerProps = {
-  message: string;
+  message: ReactNode;
   onRetry?: () => void;
 };
 

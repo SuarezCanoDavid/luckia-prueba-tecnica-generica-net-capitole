@@ -1,7 +1,7 @@
 import type { ProblemDetails } from './types';
 
 const ERROR_MESSAGES_BY_CODE: Record<string, string> = {
-  'booking.overlap': 'No se puede confirmar: existe otra reserva confirmada que se solapa en ese recurso.',
+  'booking.overlap': 'No se puede confirmar: ese recurso ya tiene una reserva confirmada en ese horario.',
   'booking.invalid_transition': 'La transición de estado solicitada no está permitida.',
   'booking.not_found': 'Reserva no encontrada.',
   'booking.validation_error': 'Revisa los campos marcados en el formulario.',
