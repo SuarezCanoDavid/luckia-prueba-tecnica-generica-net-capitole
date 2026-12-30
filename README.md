@@ -1,5 +1,16 @@
 # luckia-prueba-tecnica-generica-net-capitole
 
+## URLs útiles (Docker Compose)
+
+| Servicio | URL |
+| :--- | :--- |
+| API REST | http://localhost:8080/api/bookings |
+| Documentación OpenAPI (Scalar) | http://localhost:8080/scalar |
+| OpenAPI JSON | http://localhost:8080/openapi/v1.json |
+| Health check (PostgreSQL + RabbitMQ) | http://localhost:8080/health |
+| RabbitMQ Management (`bookings` / `bookings`) | http://localhost:15672 |
+| Aspire Dashboard (logs y trazas OTel) | http://localhost:18888 |
+
 ## Decisiones de arquitectura (mini-ADR)
 
 ### ADR-01: Validación con FluentValidation y patrón `Result`
