@@ -198,4 +198,4 @@ Actualmente `UnitOfWork` despacha todos los eventos de dominio mediante `IMessag
 
 ## Declaración de uso de herramientas de IA
 
-Se utilizaron asistentes de IA durante el desarrollo como apoyo para acelerar tareas iterativas (scaffolding de proyectos y componentes, generación de borradores de tests unitarios, refactorizaciones puntuales de estilo y redacción inicial de documentación/ADRs). Todas las decisiones de arquitectura, reglas de dominio, contratos de API y cambios en código fueron revisados y validados manualmente.
+Se utilizó **Antigravity** (con modelos **Gemini**) como asistente durante el desarrollo para acelerar tareas iterativas: scaffolding de proyectos y componentes, generación de borradores de tests unitarios, refactorizaciones puntuales de estilo y redacción inicial de documentación/ADRs. Todas las decisiones de arquitectura, reglas de dominio, contratos de API y cambios en código fueron revisados y validados manualmente.
