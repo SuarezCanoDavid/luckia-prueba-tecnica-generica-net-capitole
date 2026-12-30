@@ -24,6 +24,14 @@ export const getFriendlyErrorMessage = (problem: ProblemDetails): string => {
   );
 }
 
+export const getErrorMessage = (error: unknown, fallback = 'Ha ocurrido un error inesperado.'): string => {
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+
+  return fallback;
+};
+
 export class ApiError extends Error {
   public readonly status: number;
   public readonly code?: string;
