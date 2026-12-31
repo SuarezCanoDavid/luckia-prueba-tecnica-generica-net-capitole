@@ -14,7 +14,7 @@
 
 ### Ejecutar los tests
 
-- **Backend (.NET):**
+- **Backend (.NET):** *(requiere Docker Desktop en ejecución para los tests de integración con Testcontainers)*
   ```powershell
   dotnet test backend/Booking.slnx
   ```
@@ -28,7 +28,7 @@
 
 | Servicio | URL |
 | :--- | :--- |
-| Frontend (React + Vite) | http://localhost:5173 (local) / http://localhost:3000 (Docker Compose, según `FRONTEND_PORT`) |
+| Frontend (React + Vite) | http://localhost:5173 (local y Docker Compose, según `FRONTEND_PORT`) |
 | API REST | http://localhost:8080/api/bookings |
 | Documentación OpenAPI (Scalar) | http://localhost:8080/scalar |
 | OpenAPI JSON | http://localhost:8080/openapi/v1.json |
