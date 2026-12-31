@@ -40,7 +40,7 @@ ScaffoldingReadMe.txt
 .env
 
 # Wolverine / JasperFx generated code
-Internal/Generated/
+**/Internal/Generated/
 
 # Others
 ~$*

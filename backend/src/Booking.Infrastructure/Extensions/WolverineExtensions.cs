@@ -25,10 +25,12 @@ public static class WolverineExtensions
                 .GetSection(RabbitMqOptions.SectionName)
                 .Get<RabbitMqOptions>() ?? new RabbitMqOptions();
 
+            var typeLoadMode = configuration.GetValue<TypeLoadMode?>("Wolverine:TypeLoadMode") ?? TypeLoadMode.Auto;
+
             options.Discovery.IncludeAssembly(typeof(CreateBookingCommand).Assembly);
             options.Policies.Add<LoggingBehaviorPolicy>();
             options.Policies.Add<ValidationBehaviorPolicy>();
-            options.CodeGeneration.TypeLoadMode = TypeLoadMode.Auto;
+            options.CodeGeneration.TypeLoadMode = typeLoadMode;
 
             // Keep all DDL in Booking.Migrator; API never modifies database schema at startup.
             options.AutoBuildMessageStorageOnStartup = AutoCreate.None;
